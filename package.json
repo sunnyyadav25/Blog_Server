@@ -7,5 +7,24 @@
     "jsonwebtoken": "^9.0.3",
     "mongoose": "^9.11.4",
     "nodemon": "^3.1.14"
-  }
+  },
+  "name": "thinknext",
+  "version": "1.0.0",
+  "main": "express.js",
+  "devDependencies": {},
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1",
+    "start": "node express.js"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/sunnyyadav25/Blog_Server.git"
+  },
+  "author": "",
+  "license": "ISC",
+  "bugs": {
+    "url": "https://github.com/sunnyyadav25/Blog_Server/issues"
+  },
+  "homepage": "https://github.com/sunnyyadav25/Blog_Server#readme",
+  "description": ""
 }
