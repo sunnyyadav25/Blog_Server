@@ -3,6 +3,7 @@ const express = require("express");
 
 const {
     getAllBlogs,
+    getBlogById,
     createBlogs,
     updateBlog,
     deleteBlog,
@@ -16,6 +17,8 @@ const router = express.Router();
 router.get("/", getAllBlogs);
 
 router.get("/my-blogs", checkLogin, getMyBlogs);
+
+router.get("/:id", getBlogById);
 
 router.post("/add", checkLogin, createBlogs);
 
