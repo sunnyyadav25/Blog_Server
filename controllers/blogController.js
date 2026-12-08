@@ -4,7 +4,7 @@ const Blogs = require("../models/blogModels");
 // Get all blogs (Public)
 async function getAllBlogs(req, res) {
     try {
-        let data = await Blogs.find();
+        const data = await Blogs.find().sort({ _id: -1 });
         res.status(200).send(data);
     } catch (error) {
         res.status(500).send(error.message);
@@ -15,7 +15,6 @@ async function getAllBlogs(req, res) {
 async function getBlogById(req, res) {
     try {
         const id = req.params.id;
-
         const blog = await Blogs.findById(id);
 
         if (!blog) {
@@ -23,7 +22,30 @@ async function getBlogById(req, res) {
         }
 
         res.status(200).send(blog);
+    } catch (error) {
+        res.status(500).send(error.message);
+    }
+}
 
+// Search blogs by title, description and author (Public)
+async function searchBlogs(req, res) {
+    try {
+        const search = req.query.q || "";
+
+        if (!search.trim()) {
+            const blogs = await Blogs.find().sort({ _id: -1 });
+            return res.status(200).send(blogs);
+        }
+
+        const blogs = await Blogs.find({
+            $or: [
+                { title: { $regex: search, $options: "i" } },
+                { description: { $regex: search, $options: "i" } },
+                { author: { $regex: search, $options: "i" } }
+            ]
+        }).sort({ _id: -1 });
+
+        res.status(200).send(blogs);
     } catch (error) {
         res.status(500).send(error.message);
     }
@@ -32,9 +54,9 @@ async function getBlogById(req, res) {
 // Get logged-in user's blogs
 async function getMyBlogs(req, res) {
     try {
-        let data = await Blogs.find({
+        const data = await Blogs.find({
             userId: req.user.userId
-        });
+        }).sort({ _id: -1 });
 
         res.status(200).send(data);
     } catch (error) {
@@ -45,9 +67,9 @@ async function getMyBlogs(req, res) {
 // Create new blog
 async function createBlogs(req, res) {
     try {
-        let data = req.body;
+        const data = req.body;
 
-        let newBlog = await Blogs.create({
+        const newBlog = await Blogs.create({
             ...data,
             userId: req.user.userId
         });
@@ -61,9 +83,9 @@ async function createBlogs(req, res) {
 // Update blog (Only owner)
 async function updateBlog(req, res) {
     try {
-        let id = req.params.id;
+        const id = req.params.id;
 
-        let updatedBlog = await Blogs.findOneAndUpdate(
+        const updatedBlog = await Blogs.findOneAndUpdate(
             {
                 _id: id,
                 userId: req.user.userId
@@ -80,7 +102,6 @@ async function updateBlog(req, res) {
         }
 
         res.status(200).send(updatedBlog);
-
     } catch (error) {
         res.status(500).send(error.message);
     }
@@ -89,9 +110,9 @@ async function updateBlog(req, res) {
 // Delete blog (Only owner)
 async function deleteBlog(req, res) {
     try {
-        let id = req.params.id;
+        const id = req.params.id;
 
-        let deletedBlog = await Blogs.findOneAndDelete({
+        const deletedBlog = await Blogs.findOneAndDelete({
             _id: id,
             userId: req.user.userId
         });
@@ -101,7 +122,6 @@ async function deleteBlog(req, res) {
         }
 
         res.status(200).send("Blog deleted successfully");
-
     } catch (error) {
         res.status(500).send(error.message);
     }
@@ -110,6 +130,7 @@ async function deleteBlog(req, res) {
 module.exports = {
     getAllBlogs,
     getBlogById,
+    searchBlogs,
     getMyBlogs,
     createBlogs,
     updateBlog,
